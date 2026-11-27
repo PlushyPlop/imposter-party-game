@@ -41,7 +41,7 @@ function allCats() {
 }
 function catByKey(k) { return allCats().find(c => c.key === k); }
 function selectedCats() { return allCats().filter(c => S.cats.includes(c.key) && c.words.length); }
-function maxImp(n) { return Math.max(1, Math.floor((n - 1) / 2)); }
+function maxImp(n) { return n; }   // any number, from none to everyone
 
 // ---------- helpers ----------
 function h(tag, attrs, ...kids) {
@@ -78,13 +78,18 @@ if (R && R.phase) view = "game";
 function render() {
   hideRole();
   hideRole = () => {}; shown = false;
+  const y = window.scrollY;
   $app.innerHTML = "";
   if (view === "setup") renderSetup();
   else if (view === "cats") renderCats();
   else if (view === "game") renderGame();
   trap();
-  window.scrollTo(0, 0);
+  // Same screen redrawn (an option picked): keep the scroll position. New screen: start at the top.
+  const key = view + "|" + (R ? R.phase + R.cur : "") + "|" + revealing;
+  window.scrollTo(0, key === lastKey ? y : 0);
+  lastKey = key;
 }
+let lastKey = "";
 
 function renderSetup() {
   const n = S.names.length, mi = maxImp(n);
@@ -111,13 +116,13 @@ function renderSetup() {
       h("h2", null, "Imposters"),
       h("div", { class: "row between" },
         h("div", { class: "stepper" },
-          h("button", { class: "icon", id: "iMinus", disabled: S.impMode === "random" || S.impCount <= 1, onclick: () => { S.impCount--; saveS(); render(); } }, "−"),
+          h("button", { class: "icon", id: "iMinus", disabled: S.impMode === "random" || S.impCount <= 0, onclick: () => { S.impCount--; saveS(); render(); } }, "−"),
           h("span", { class: "val", id: "iCount" }, S.impMode === "random" ? "?" : S.impCount),
           h("button", { class: "icon", id: "iPlus", disabled: S.impMode === "random" || S.impCount >= mi, onclick: () => { S.impCount++; saveS(); render(); } }, "+")),
         h("div", { class: "seg" },
           h("button", { class: S.impMode === "fixed" ? "on" : "", onclick: () => { S.impMode = "fixed"; saveS(); render(); } }, "Set"),
           h("button", { id: "impRandom", class: S.impMode === "random" ? "on" : "", onclick: () => { S.impMode = "random"; saveS(); render(); } }, "Random"))),
-      h("p", { class: "summary" }, S.impMode === "random" ? "A secret number from 1 to " + mi + ", revealed at the end." : "Up to " + mi + " with " + n + " players.")),
+      h("p", { class: "summary" }, S.impMode === "random" ? "A secret number from none to all " + mi + ", revealed at the end." : S.impCount === 0 ? "No imposter this time (they won't know that)." : S.impCount === n ? "Everyone is an imposter!" : S.impCount + " of " + n + " players.")),
 
     h("section", { class: "card" },
       h("div", { class: "row between" }, h("h2", null, "Categories"),
@@ -246,7 +251,7 @@ function pickWord() {
 function startRound() {
   const nm = names(), n = nm.length;
   if (!selectedCats().length) return;
-  const count = S.impMode === "random" ? 1 + rnd(maxImp(n)) : Math.min(S.impCount, maxImp(n));
+  const count = S.impMode === "random" ? rnd(n + 1) : Math.max(0, Math.min(S.impCount, n));
   const imps = shuffle([...Array(n).keys()]).slice(0, count).sort((a, b) => a - b);
   const w = pickWord();
   R = { names: nm, word: w.word, hint: w.hint, cat: w.cat, imps, cur: 0, phase: "pass",
@@ -298,7 +303,6 @@ function renderGame() {
           if (!R.hint) card.append(h("div", { class: "hint" }, "(the category)"));
         }
         else card.append(h("div", { class: "hint", style: "margin-top:14px" }, "No hint. Listen and blend in!"));
-        if (R.imps.length > 1) card.append(h("div", { class: "hint", style: "margin-top:14px" }, "There is more than one imposter."));
       } else {
         card.append(h("div", { class: "pill" }, R.cat), h("div", { class: "hint", style: "margin-top:12px" }, "The secret word is"), h("div", { class: "huge", id: "roleText" }, R.word));
       }
@@ -352,9 +356,11 @@ function renderGame() {
   if (R.phase === "result") {
     const imps = R.imps.map(i => R.names[i]);
     $app.append(quit, h("div", { class: "screen" },
-      h("p", { class: "muted" }, imps.length > 1 ? "The " + imps.length + " imposters were" : "The imposter was"),
-      h("div", { class: "huge imp-title", id: "impNames" }, imps.join(" & ")),
-      h("p", { class: "muted", style: "margin-top:22px" }, "The word was"),
+      h("p", { class: "muted" }, !imps.length ? "Surprise!" : imps.length === n ? "Surprise! Everyone was an imposter" : imps.length > 1 ? "The " + imps.length + " imposters were" : "The imposter was"),
+      h("div", { class: "huge imp-title", id: "impNames", "data-count": imps.length },
+        !imps.length ? "No imposter" : imps.length === n ? "All " + n + " of you" : imps.join(" & ")),
+      !imps.length ? h("p", { class: "muted" }, "Everyone had the real word.") : null,
+      h("p", { class: "muted", style: "margin-top:22px" }, imps.length === n ? "Nobody had the word. It was" : "The word was"),
       h("div", { class: "big", id: "wordText" }, R.word),
       h("p", null, h("span", { class: "pill" }, R.cat), R.useHint ? h("span", { class: "pill", style: "margin-left:6px" }, "Hint: " + (R.hint || R.cat)) : null),
       h("button", { class: "btn", id: "againBtn", style: "margin-top:24px", onclick: startRound }, "Play again"),
