@@ -2,6 +2,7 @@
 // Imposter: pass-the-phone party word game. Everything stays on this device.
 
 const KEY = { settings: "imp.settings", custom: "imp.custom", used: "imp.used", round: "imp.round" };
+const APP_VERSION = "1.5";   // shown in the setup footer; bump with sw.js VERSION and the ?v= in index.html
 const MIN_P = 3, MAX_P = 20;
 const TIMERS = [0, 60, 120, 180, 300, 480, 600];
 
@@ -149,7 +150,7 @@ function renderSetup() {
 
     h("button", { class: "btn", id: "startBtn", disabled: !cats.length, onclick: startRound }, "Start game"),
     h("button", { class: "link", style: "width:100%", onclick: showRules }, "How to play"),
-    h("p", { class: "footer" }, "No ads, no accounts. Works offline. Settings stay on this phone.")
+    h("p", { class: "footer" }, "No ads, no accounts. Works offline. Settings stay on this phone.", h("br"), h("span", { id: "appVersion" }, "Version " + APP_VERSION))
   );
 }
 
@@ -410,6 +411,21 @@ window.addEventListener("popstate", () => {
 });
 
 // ---------- start ----------
-if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
+// Updates: the worker fetches from the network first. When a new worker takes over, reload once,
+// but only when it is safe: never in a round (a role could be on screen) or while editing a category.
+let updatePending = false;
+function safeToReload() { return view !== "game" && $modal.classList.contains("hidden"); }
+function reloadIfPending() { if (updatePending && safeToReload()) { updatePending = false; location.reload(); } }
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadController) return;   // first install: nothing old on screen
+    updatePending = true; reloadIfPending();
+  });
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(reg => {
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update().catch(() => {}); });
+  }).catch(() => {});
+  setInterval(reloadIfPending, 1000);
+}
 if (view === "game") wake();
 render();
