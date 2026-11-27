@@ -2,7 +2,7 @@
 // Imposter: pass-the-phone party word game. Everything stays on this device.
 
 const KEY = { settings: "imp.settings", custom: "imp.custom", used: "imp.used", round: "imp.round" };
-const APP_VERSION = "1.5";   // shown in the setup footer; bump with sw.js VERSION and the ?v= in index.html
+const APP_VERSION = "1.6";   // shown in the setup footer; bump with sw.js VERSION and the ?v= in index.html
 const MIN_P = 3, MAX_P = 20;
 const TIMERS = [0, 60, 120, 180, 300, 480, 600];
 
@@ -104,20 +104,20 @@ function renderSetup() {
     h("section", { class: "card", id: "playersCard" },
       h("div", { class: "row between" }, h("h2", null, "Players"),
         h("div", { class: "stepper" },
-          h("button", { class: "icon", id: "pMinus", "aria-label": "fewer players", disabled: n <= MIN_P, onclick: () => { S.names.pop(); saveS(); render(); } }, "−"),
+          h("button", { class: "icon", id: "pMinus", "aria-label": "fewer players", disabled: n <= MIN_P, onclick: () => { S.names.pop(); saveS(); render(); } }, "âˆ’"),
           h("span", { class: "val", id: "pCount" }, n),
           h("button", { class: "icon", id: "pPlus", "aria-label": "more players", disabled: n >= MAX_P, onclick: () => { S.names.push("Player " + (S.names.length + 1)); saveS(); render(); } }, "+"))),
       h("div", { class: "names", id: "names" }, S.names.map((nm, i) =>
         h("div", { class: "row" },
           h("input", { type: "text", value: nm, maxlength: 24, "aria-label": "Player " + (i + 1) + " name", placeholder: "Player " + (i + 1),
             onfocus: e => e.target.select(), oninput: e => { S.names[i] = e.target.value; saveS(); } }),
-          h("button", { class: "x", "aria-label": "remove", disabled: n <= MIN_P, onclick: () => { S.names.splice(i, 1); saveS(); render(); } }, "✕"))))),
+          h("button", { class: "x", "aria-label": "remove", disabled: n <= MIN_P, onclick: () => { S.names.splice(i, 1); saveS(); render(); } }, "âœ•"))))),
 
     h("section", { class: "card" },
       h("h2", null, "Imposters"),
       h("div", { class: "row between" },
         h("div", { class: "stepper" },
-          h("button", { class: "icon", id: "iMinus", disabled: S.impMode === "random" || S.impCount <= 0, onclick: () => { S.impCount--; saveS(); render(); } }, "−"),
+          h("button", { class: "icon", id: "iMinus", disabled: S.impMode === "random" || S.impCount <= 0, onclick: () => { S.impCount--; saveS(); render(); } }, "âˆ’"),
           h("span", { class: "val", id: "iCount" }, S.impMode === "random" ? "?" : S.impCount),
           h("button", { class: "icon", id: "iPlus", disabled: S.impMode === "random" || S.impCount >= mi, onclick: () => { S.impCount++; saveS(); render(); } }, "+")),
         h("div", { class: "seg" },
@@ -135,7 +135,7 @@ function renderSetup() {
 
     h("section", { class: "card" },
       h("h2", null, "Options"),
-      h("div", { class: "toggle" }, h("div", { class: "lbl" }, h("b", null, "Imposter hint"), h("small", null, "The imposter gets one related word")),
+      h("div", { class: "toggle" }, h("div", { class: "lbl" }, h("b", null, "Imposter hint"), h("small", null, "The imposter gets one loose clue word")),
         toggle(S.hint, () => { S.hint = !S.hint; saveS(); render(); }, "hintSw")),
       h("div", { class: "toggle" }, h("div", { class: "lbl" }, h("b", null, "Random starting player"), h("small", null, "Otherwise player 1 starts")),
         toggle(S.randomStart, () => { S.randomStart = !S.randomStart; saveS(); render(); }, "startSw")),
@@ -172,14 +172,14 @@ function renderCats() {
   const item = c => h("div", { class: "item" },
     h("button", { class: "check" + (S.cats.includes(c.key) ? " on" : ""), "aria-label": "select " + c.name, "data-cat": c.key,
       onclick: () => { S.cats = S.cats.includes(c.key) ? S.cats.filter(k => k !== c.key) : S.cats.concat(c.key); saveS(); render(); } },
-      S.cats.includes(c.key) ? "✓" : ""),
+      S.cats.includes(c.key) ? "âœ“" : ""),
     h("div", { class: "name", onclick: () => { S.cats = S.cats.includes(c.key) ? S.cats.filter(k => k !== c.key) : S.cats.concat(c.key); saveS(); render(); } },
       c.name, h("small", null, c.words.length + " words")),
     c.builtin
       ? h("button", { class: "link", onclick: () => editCat(null, c) }, "Copy")
       : h("button", { class: "link", "data-edit": c.key, onclick: () => editCat(CUSTOM.find(x => "c:" + x.id === c.key)) }, "Edit"));
   $app.append(
-    h("div", { class: "top" }, h("button", { class: "back", id: "catsBack", onclick: () => { view = "setup"; render(); } }, "‹ Done"), h("div", { class: "grow" }),
+    h("div", { class: "top" }, h("button", { class: "back", id: "catsBack", onclick: () => { view = "setup"; render(); } }, "â€¹ Done"), h("div", { class: "grow" }),
       h("button", { class: "link", onclick: () => { S.cats = cats.map(c => c.key); saveS(); render(); } }, "All"),
       h("button", { class: "link", onclick: () => { S.cats = []; saveS(); render(); } }, "None")),
     h("h1", null, "Categories"),
@@ -230,7 +230,7 @@ function openModal(content) { $modal.innerHTML = ""; $modal.append(h("div", { cl
 function closeModal() { $modal.classList.add("hidden"); $modal.innerHTML = ""; }
 $modal.addEventListener("click", e => { if (e.target === $modal) closeModal(); });
 function toast(t) {
-  const el = h("div", { style: "position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#000c;color:#fff;padding:12px 18px;border-radius:12px;z-index:20" }, t);
+  const el = h("div", { style: "position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#ffd60a;color:#0a0a0b;font-weight:700;padding:12px 18px;border-radius:12px;z-index:20" }, t);
   document.body.append(el); setTimeout(() => el.remove(), 1800);
 }
 
@@ -270,7 +270,7 @@ function renderGame() {
   if (!R) { view = "setup"; return renderSetup(); }
   const n = R.names.length;
   const bar = h("div", { class: "progress" }, h("i", { style: "width:" + Math.round(100 * R.cur / n) + "%" }));
-  const quit = h("div", { class: "top" }, h("button", { class: "back", id: "quitBtn", onclick: askQuit }, "✕ Quit"), h("div", { class: "grow" }),
+  const quit = h("div", { class: "top" }, h("button", { class: "back", id: "quitBtn", onclick: askQuit }, "âœ• Quit"), h("div", { class: "grow" }),
     h("span", { class: "pill" }, R.phase === "pass" ? "Player " + (R.cur + 1) + " of " + n : R.phase === "result" ? "Results" : "Discuss"));
 
   if (R.phase === "pass" && !revealing) {
@@ -291,7 +291,7 @@ function renderGame() {
       saveR(); render();
     } }, R.cur + 1 >= n ? "Hide & finish" : "Hide & pass on");
     const idle = () => { card.className = "reveal"; card.innerHTML = "";
-      card.append(h("div", { class: "finger" }, "👆"), h("div", { class: "big" }, who), h("div", { class: "hint" }, S.reveal === "hold" ? "Press and hold to see your word" : "Tap to see your word"));
+      card.append(h("div", { class: "finger" }, "ðŸ‘†"), h("div", { class: "big" }, who), h("div", { class: "hint" }, S.reveal === "hold" ? "Press and hold to see your word" : "Tap to see your word"));
       done.disabled = !seenOnce; done.classList.toggle("hidden", !seenOnce); };
     const show = () => {
       if (shown) return; shown = true; seenOnce = true;
