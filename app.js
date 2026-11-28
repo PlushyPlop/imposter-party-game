@@ -2,7 +2,7 @@
 // Imposter: pass-the-phone party word game. Everything stays on this device.
 
 const KEY = { settings: "imp.settings", custom: "imp.custom", used: "imp.used", round: "imp.round" };
-const APP_VERSION = "1.6";   // shown in the setup footer; bump with sw.js VERSION and the ?v= in index.html
+const APP_VERSION = "1.7";   // shown in the setup footer; bump with sw.js VERSION and the ?v= in index.html
 const MIN_P = 3, MAX_P = 20;
 const TIMERS = [0, 60, 120, 180, 300, 480, 600];
 
@@ -104,25 +104,25 @@ function renderSetup() {
     h("section", { class: "card", id: "playersCard" },
       h("div", { class: "row between" }, h("h2", null, "Players"),
         h("div", { class: "stepper" },
-          h("button", { class: "icon", id: "pMinus", "aria-label": "fewer players", disabled: n <= MIN_P, onclick: () => { S.names.pop(); saveS(); render(); } }, "âˆ’"),
+          h("button", { class: "icon", id: "pMinus", "aria-label": "fewer players", disabled: n <= MIN_P, onclick: () => { S.names.pop(); saveS(); render(); } }, "−"),
           h("span", { class: "val", id: "pCount" }, n),
           h("button", { class: "icon", id: "pPlus", "aria-label": "more players", disabled: n >= MAX_P, onclick: () => { S.names.push("Player " + (S.names.length + 1)); saveS(); render(); } }, "+"))),
       h("div", { class: "names", id: "names" }, S.names.map((nm, i) =>
         h("div", { class: "row" },
           h("input", { type: "text", value: nm, maxlength: 24, "aria-label": "Player " + (i + 1) + " name", placeholder: "Player " + (i + 1),
             onfocus: e => e.target.select(), oninput: e => { S.names[i] = e.target.value; saveS(); } }),
-          h("button", { class: "x", "aria-label": "remove", disabled: n <= MIN_P, onclick: () => { S.names.splice(i, 1); saveS(); render(); } }, "âœ•"))))),
+          h("button", { class: "x", "aria-label": "remove", disabled: n <= MIN_P, onclick: () => { S.names.splice(i, 1); saveS(); render(); } }, "✕"))))),
 
     h("section", { class: "card" },
-      h("h2", null, "Imposters"),
-      h("div", { class: "row between" },
-        h("div", { class: "stepper" },
-          h("button", { class: "icon", id: "iMinus", disabled: S.impMode === "random" || S.impCount <= 0, onclick: () => { S.impCount--; saveS(); render(); } }, "âˆ’"),
-          h("span", { class: "val", id: "iCount" }, S.impMode === "random" ? "?" : S.impCount),
-          h("button", { class: "icon", id: "iPlus", disabled: S.impMode === "random" || S.impCount >= mi, onclick: () => { S.impCount++; saveS(); render(); } }, "+")),
+      h("div", { class: "row between" }, h("h2", null, "Imposters"),
         h("div", { class: "seg" },
           h("button", { class: S.impMode === "fixed" ? "on" : "", onclick: () => { S.impMode = "fixed"; saveS(); render(); } }, "Set"),
           h("button", { id: "impRandom", class: S.impMode === "random" ? "on" : "", onclick: () => { S.impMode = "random"; saveS(); render(); } }, "Random"))),
+      h("div", { class: "row center-row" },
+        h("div", { class: "stepper" },
+          h("button", { class: "icon", id: "iMinus", disabled: S.impMode === "random" || S.impCount <= 0, onclick: () => { S.impCount--; saveS(); render(); } }, "−"),
+          h("span", { class: "val", id: "iCount" }, S.impMode === "random" ? "?" : S.impCount),
+          h("button", { class: "icon", id: "iPlus", disabled: S.impMode === "random" || S.impCount >= mi, onclick: () => { S.impCount++; saveS(); render(); } }, "+"))),
       h("p", { class: "summary" }, S.impMode === "random" ? "A secret number from none to all " + mi + ", revealed at the end." : S.impCount === 0 ? "No imposter this time (they won't know that)." : S.impCount === n ? "Everyone is an imposter!" : S.impCount + " of " + n + " players.")),
 
     h("section", { class: "card" },
@@ -172,14 +172,14 @@ function renderCats() {
   const item = c => h("div", { class: "item" },
     h("button", { class: "check" + (S.cats.includes(c.key) ? " on" : ""), "aria-label": "select " + c.name, "data-cat": c.key,
       onclick: () => { S.cats = S.cats.includes(c.key) ? S.cats.filter(k => k !== c.key) : S.cats.concat(c.key); saveS(); render(); } },
-      S.cats.includes(c.key) ? "âœ“" : ""),
+      S.cats.includes(c.key) ? "✓" : ""),
     h("div", { class: "name", onclick: () => { S.cats = S.cats.includes(c.key) ? S.cats.filter(k => k !== c.key) : S.cats.concat(c.key); saveS(); render(); } },
       c.name, h("small", null, c.words.length + " words")),
     c.builtin
       ? h("button", { class: "link", onclick: () => editCat(null, c) }, "Copy")
       : h("button", { class: "link", "data-edit": c.key, onclick: () => editCat(CUSTOM.find(x => "c:" + x.id === c.key)) }, "Edit"));
   $app.append(
-    h("div", { class: "top" }, h("button", { class: "back", id: "catsBack", onclick: () => { view = "setup"; render(); } }, "â€¹ Done"), h("div", { class: "grow" }),
+    h("div", { class: "top" }, h("button", { class: "back", id: "catsBack", onclick: () => { view = "setup"; render(); } }, "‹ Done"), h("div", { class: "grow" }),
       h("button", { class: "link", onclick: () => { S.cats = cats.map(c => c.key); saveS(); render(); } }, "All"),
       h("button", { class: "link", onclick: () => { S.cats = []; saveS(); render(); } }, "None")),
     h("h1", null, "Categories"),
@@ -270,7 +270,7 @@ function renderGame() {
   if (!R) { view = "setup"; return renderSetup(); }
   const n = R.names.length;
   const bar = h("div", { class: "progress" }, h("i", { style: "width:" + Math.round(100 * R.cur / n) + "%" }));
-  const quit = h("div", { class: "top" }, h("button", { class: "back", id: "quitBtn", onclick: askQuit }, "âœ• Quit"), h("div", { class: "grow" }),
+  const quit = h("div", { class: "top" }, h("button", { class: "back", id: "quitBtn", onclick: askQuit }, "✕ Quit"), h("div", { class: "grow" }),
     h("span", { class: "pill" }, R.phase === "pass" ? "Player " + (R.cur + 1) + " of " + n : R.phase === "result" ? "Results" : "Discuss"));
 
   if (R.phase === "pass" && !revealing) {
@@ -291,10 +291,11 @@ function renderGame() {
       saveR(); render();
     } }, R.cur + 1 >= n ? "Hide & finish" : "Hide & pass on");
     const idle = () => { card.className = "reveal"; card.innerHTML = "";
-      card.append(h("div", { class: "finger" }, "ðŸ‘†"), h("div", { class: "big" }, who), h("div", { class: "hint" }, S.reveal === "hold" ? "Press and hold to see your word" : "Tap to see your word"));
+      card.append(h("div", { class: "finger" }, "👆"), h("div", { class: "big" }, who), h("div", { class: "hint" }, S.reveal === "hold" ? "Press and hold to see your word" : "Tap to see your word"));
       done.disabled = !seenOnce; done.classList.toggle("hidden", !seenOnce); };
     const show = () => {
       if (shown) return; shown = true; seenOnce = true;
+      try { navigator.vibrate && navigator.vibrate(18); } catch (e) {}
       const imp = R.imps.includes(R.cur);
       card.className = "reveal shown" + (imp ? " imp" : ""); card.innerHTML = "";
       if (imp) {

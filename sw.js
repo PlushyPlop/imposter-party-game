@@ -1,6 +1,6 @@
 // Network first: always try the network (skipping the HTTP cache), keep a copy for offline play.
 // The cache is only used when the network fails. Bump VERSION when files change.
-const VERSION = "imposter-v6";
+const VERSION = "imposter-v7";
 const FILES = ["./", "index.html", "style.css", "app.js", "words.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {

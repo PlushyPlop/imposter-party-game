@@ -25,17 +25,21 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action
 .btn.red { background: var(--red); color: #fff; }
 .btn.small { min-height: 46px; font-size: 16px; }
 .btn:disabled { opacity: .4; }
-.icon { width: 52px; height: 52px; border-radius: 14px; background: var(--card2); font-size: 26px; font-weight: 800; flex: none; }
+.icon { width: 52px; height: 52px; border-radius: 14px; background: var(--card2); font-size: 28px; font-weight: 800; flex: none;
+  display: inline-flex; align-items: center; justify-content: center; line-height: 1; padding: 0; }
+.icon:active, .x:active, .seg button:active, .back:active { transform: scale(.94); }
 .icon:disabled { opacity: .35; }
 .stepper { display: flex; align-items: center; gap: 12px; }
-.stepper .val { min-width: 64px; text-align: center; font-size: 30px; font-weight: 800; }
+.stepper .val { min-width: 64px; text-align: center; font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
 input[type=text], textarea { width: 100%; font: inherit; color: var(--text); background: var(--card2); border: 1px solid var(--line);
   border-radius: 12px; padding: 12px 14px; outline: none; }
 input[type=text]:focus, textarea:focus { border-color: var(--accent); }
 textarea { min-height: 220px; resize: vertical; line-height: 1.4; }
 .names { display: grid; gap: 8px; }
 .names .row input { flex: 1; }
-.x { width: 44px; height: 44px; border-radius: 12px; background: var(--card2); color: var(--dim); font-size: 20px; flex: none; }
+.x { width: 44px; height: 44px; border-radius: 12px; background: var(--card2); color: var(--dim); font-size: 18px; flex: none;
+  display: inline-flex; align-items: center; justify-content: center; line-height: 1; padding: 0; }
+.x:disabled { opacity: .35; }
 .toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; min-height: 52px; }
 .toggle + .toggle { border-top: 1px solid var(--line); }
 .toggle .lbl b { display: block; }
@@ -76,7 +80,7 @@ textarea { min-height: 220px; resize: vertical; line-height: 1.4; }
 .timer { font-size: 84px; font-weight: 900; font-variant-numeric: tabular-nums; margin: 10px 0; }
 .timer.low { color: var(--red); }
 .progress { height: 8px; background: var(--card2); border-radius: 8px; overflow: hidden; margin: 6px 0 16px; }
-.progress > i { display: block; height: 100%; background: var(--accent); }
+.progress > i { display: block; height: 100%; background: var(--accent); transition: width .3s ease; }
 .list { text-align: left; }
 .list li { padding: 4px 0; }
 .hidden { display: none !important; }
@@ -89,3 +93,14 @@ textarea { min-height: 220px; resize: vertical; line-height: 1.4; }
 .btn:focus-visible, .seg button:focus-visible, .icon:focus-visible, .link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .reveal .pill { background: #000; color: var(--accent); border: 1px solid var(--line); }
 .reveal.shown.imp .pill { color: var(--red); }
+/* reveal animation */
+.reveal.shown > * { animation: pop .18s ease-out both; }
+@keyframes pop { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+.screen > * { animation: rise .25s ease-out both; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .reveal.shown > *, .screen > * { animation: none; } }
+@media (max-width: 380px) { .huge { font-size: 44px; } .big { font-size: 34px; } }
+.reveal { text-align: center; }
+.center-row { justify-content: center; margin-top: 4px; }
+.row.between > h2 { margin: 0; }
+.seg button:not(.on) { color: var(--text); }
